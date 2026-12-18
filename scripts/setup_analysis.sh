@@ -26,7 +26,7 @@ if [[ $# -ne 1 ]]; then
   exit 1
 fi
 
-TARGET="$(realpath -m "$1")"
+TARGET="$(python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]))' "$1")"
 if [[ "$TARGET" == "$MASTER" || "$TARGET" == "$MASTER"/* ]]; then
   echo "ERROR: the analysis directory must be outside of the Master directory ($MASTER)" >&2
   exit 1
