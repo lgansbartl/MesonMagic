@@ -1,14 +1,29 @@
 // Plotting.cxx
-// Plots of the ExtractSignal and CorrectSignal outputs, using MyPlot (include/Plotting_Class2.h) for a consistent style.
+// Plots of the ExtractSignal and CorrectSignal outputs, using MyPlot
+// (include/Plotting_Class2.h) for a consistent style.
 //
 // Usage:
-//   root -l -b -q 'macros/Plotting.cxx+("config/myConfig.json", "Pi0", "extract")'
-//   root -l -b -q 'macros/Plotting.cxx+("config/myConfig.json", "Pi0", "correct")'
+//
+//   Latest run:
+//     root -l -b -q 'macros/Plotting.cxx+("output/pp136_PCMDalitzEE/latest/config.json", "Pi0", "extract")'
+//     root -l -b -q 'macros/Plotting.cxx+("output/pp136_PCMDalitzEE/latest/config.json", "Pi0", "correct")'
+//
+//   Specific run:
+//     root -l -b -q 'macros/Plotting.cxx+("output/pp136_PCMDalitzEE/2026-12-18_1650/config.json", "Pi0", "extract")'
+//     root -l -b -q 'macros/Plotting.cxx+("output/pp136_PCMDalitzEE/2026-12-18_1650/config.json", "Pi0", "correct")'
+//
 //
 // mode "extract": invariant-mass distributions per pT bin (data, MC rec., MC true), overview grids and
 //                 peak parameters / raw yields vs. pT
-// mode "correct": efficiency, secondary fraction, corrected spectrum, data / MC, MC closure, systematic variations
-// Output: <outputDir>/plots/<meson>/*.<format> (multi-page PDFs for "pdf")
+// mode "correct": efficiency, secondary fraction, corrected spectrum, data / MC, MC closure,
+//                 systematic variations
+//
+// Output: <outputDir>/plots/<meson>/*.<format>
+//         (multi-page PDFs for "pdf")
+//
+// Note:
+//   The "latest" symlink is updated only when a new timestamped run is created.
+//   Re-running an older run does not change which run is marked as "latest".
 
 #include "../include/Common.h"
 #include "../include/Config.h"
@@ -180,13 +195,14 @@ class Plotter
       c->Clear();
       auto* pTop = new TPad("pTop", "", 0., withRatio ? 0.58 : 0.5, 1., 1.);
       auto* pBot = new TPad("pBot", "", 0., 0., 1., withRatio ? 0.4 : 0.5);
-      plot.GetCanvas(pTop, 0.1, 0.12, 0.03, 0.03);
-      plot.GetCanvas(pBot, 0.12, 0.12, 0.03, 0.03);
+      plot.GetCanvas(pTop, 0.1, 0.12, 0.03, 0.05);
+      pTop->SetTopMargin(0.05);
+      plot.GetCanvas(pBot, 0.12, 0.12, 0.03, 0.05);
       pTop->Draw();
       pBot->Draw();
       if (withRatio) {
         auto* pMid = new TPad("pMid", "", 0., 0.4, 1., 0.58);
-        plot.GetCanvas(pMid, 0.22, 0.12, 0.03, 0.03);
+        plot.GetCanvas(pMid, 0.22, 0.12, 0.03, 0.05);
         pMid->Draw();
         DrawScaleRatio(pMid, hRatio, fScale);
       }
@@ -293,7 +309,7 @@ class Plotter
         continue;
       }
       auto* pad = static_cast<TPad*>(c->cd(i + 1));
-      plot.GetCanvas(pad, 0.14, 0.14, 0.03, 0.03);
+      plot.GetCanvas(pad, 0.14, 0.14, 0.03, 0.05);
       h->GetXaxis()->SetRangeUser(meson.massMin, meson.massMax);
       const double ymax = MaxInRange(h, meson.massMin, meson.massMax);
       const double ymin = MinInRange(h, meson.massMin, meson.massMax);
@@ -327,6 +343,7 @@ class Plotter
     TCanvas* c = book.c;
     c->Clear();
     plot.GetCanvas(c, 0.12, 0.14, 0.03, 0.03);
+    c->SetTopMargin(0.05);
     const bool logy = opts.find("logy") != std::string::npos;
     const bool logx = opts.find("logx") != std::string::npos;
     if (ymin == ymax) {
